@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja" class="map">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>宇宙地図 3Dマップ</title>
+<meta name="claude:search" content="惑星・恒星・銀河を実際の大きさと距離で配置した3D宇宙マップ。ドラッグで見回し、天体を選ぶと解説が開く。自動ツアー、地上から見た夜空、大きさ比べ、環境音もある。">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="map">
+<div id="app">
+  <div id="stage">
+    <canvas id="cv" aria-label="地球から宇宙背景放射までの3D地図。ドラッグで視点を回転、ホイールやピンチで拡大縮小できます。"></canvas>
+    <canvas id="ov" aria-hidden="true"></canvas>
+    <header id="head">
+      <a class="back" href="index.html">← トップへ</a>
+      <details class="readmenu"><summary>読みもの</summary><div><a href="history.html">宇宙の歴史</a><a href="mysteries.html">宇宙の謎</a><a href="discovery.html">発見の歴史</a><a href="glossary.html">用語集</a></div></details>
+      <h1>宇宙地図</h1><span class="ver">ver 2.0</span><div class="sndbox" role="group" aria-label="環境音"><button id="snd-btn" class="snd" aria-pressed="false" title="環境音のオン・オフ(M キー)">♪ 音 オフ</button><input type="range" id="snd-vol" class="vol" min="0" max="100" step="1" value="80" aria-label="音量(0〜100)"><output id="snd-val" class="vol-val" for="snd-vol" aria-hidden="true">80</output></div>
+      <div id="read"><span id="center"></span><span id="width"></span><span id="look" hidden></span></div>
+    </header>
+    <ol id="ladder" aria-label="スケールの目盛り"></ol>
+    <div id="ctl">
+      <button class="chip-btn" id="settings-btn" aria-expanded="false" aria-controls="settings">表示設定</button>
+      <button class="chip-btn" id="panel-btn" aria-pressed="true" aria-controls="panel" title="解説パネルの表示・非表示(I キー)">解説を隠す</button>
+      <button class="chip-btn" id="zin" aria-label="拡大">＋</button>
+      <button class="chip-btn" id="zout" aria-label="縮小">−</button>
+      <button class="chip-btn" id="free-btn" aria-pressed="false" title="特定の天体を中心にせず、自由に見回して移動します(V キー)">✦ 自由視点</button>
+      <button class="chip-btn" id="reset-angle" title="位置はそのままで、視点の角度だけを最初の向きに戻します(R キー)">⟲ 角度リセット</button>
+      <button class="chip-btn" id="tour-btn" aria-expanded="false" aria-controls="tourmenu" title="解説を表示しながら自動で宇宙を旅します">▶ ツアー</button>
+      <div id="tourmenu" hidden role="group" aria-label="ツアーを選ぶ"></div>
+      <button class="chip-btn" id="ground-btn" aria-pressed="false" title="地上に立って、その場所・その時刻の空を見上げます">☾ 地上から見る</button>
+      <button class="chip-btn" id="cmp-btn" aria-pressed="false" title="惑星や恒星を、実際の大きさの比率で横に並べて比べます">⚖ 大きさ比べ</button>
+      <button class="chip-btn" id="home">地球</button>
+    </div>
+    <div id="settings" hidden>
+      <label><input type="checkbox" id="opt-labels"> 名前を表示</label>
+      <label><input type="checkbox" id="opt-orbits"> 軌道線・探査機の航路を表示</label>
+      <label><input type="checkbox" id="opt-hz"> ハビタブルゾーンを表示</label>
+      <label><input type="checkbox" id="opt-sky"> 地球から見た星空</label>
+      <label><input type="checkbox" id="opt-gal"> 銀河の回転(1秒で約100万年)</label>
+      <label><input type="checkbox" id="opt-bloom"> 光のにじみ</label>
+      <div class="row"><label for="opt-vol">音量</label><input type="range" id="opt-vol" class="vol" min="0" max="100" step="1" value="80"><output id="opt-vol-val" class="vol-val" for="opt-vol">80</output></div>
+      <div class="row"><label for="opt-quality">画質</label><select id="opt-quality"><option value="hi">高</option><option value="lo">標準(軽い)</option></select></div>
+    </div>
+    <div id="timebar" role="group" aria-label="時間の操作">
+      <div class="when"><span id="date">—</span><span id="speed">実時間</span><span id="galrate" hidden>銀河の回転: 1秒で約100万年</span></div>
+      <button id="tslow" aria-label="遅く、または逆再生">◀◀</button>
+      <button id="tplay">一時停止</button>
+      <button id="tfast" aria-label="速く">▶▶</button>
+      <button id="tnow">現在</button>
+    </div>
+    <section id="tourcap" hidden aria-label="自動ツアー" aria-live="polite">
+      <div class="tc-head"><span id="tc-name"></span><span id="tc-step"></span></div>
+      <h2 id="tc-title"></h2>
+      <p id="tc-text"></p>
+      <div class="tc-bar"><span id="tc-bar"></span></div>
+      <div class="tc-btns"><button id="tc-prev">◀ 前へ</button><button id="tc-pause">一時停止</button><button id="tc-next">次へ ▶</button><button id="tc-end">ツアーを終わる</button></div>
+    </section>
+    <div id="groundbar" hidden role="group" aria-label="地上からの眺めの操作">
+      <label class="gv-pl">場所 <select id="gv-place"></select></label>
+      <span class="gv-ll"><label>緯度 <input id="gv-lat" type="number" step="0.01" min="-90" max="90"></label><label>経度 <input id="gv-lon" type="number" step="0.01" min="-180" max="180"></label></span>
+      <span class="gv-dirs"><button data-az="0">北</button><button data-az="90">東</button><button data-az="180">南</button><button data-az="270">西</button><button data-az="up">真上</button></span>
+      <button id="gv-exit">マップに戻る</button>
+    </div>
+    <div id="cmpbar" hidden role="group" aria-label="大きさ比べの操作">
+      <button id="cmp-prev" aria-label="小さい天体へ">◀</button>
+      <div class="cmp-now"><b id="cmp-name">—</b><span id="cmp-meta"></span><span class="cmp-hint">ドラッグ・ホイール・← → キーでも移動できます</span></div>
+      <button id="cmp-next" aria-label="大きい天体へ">▶</button>
+      <button id="cmp-exit">マップに戻る</button>
+    </div>
+    <div id="movepad" hidden role="group" aria-label="自由視点の移動">
+      <p class="mp-hint">ドラッグで見回す ・ ホイールで前後<br>キー W A S D(前後左右)・ Q E(上下)・ Shift で速く</p>
+      <div class="mp-grid">
+        <button data-mv="down" title="下へ(Q)">下</button><button data-mv="fwd" title="前へ(W)" aria-label="前へ">▲</button><button data-mv="up" title="上へ(E)">上</button>
+        <button data-mv="left" title="左へ(A)" aria-label="左へ">◀</button><button data-mv="back" title="後ろへ(S)" aria-label="後ろへ">▼</button><button data-mv="right" title="右へ(D)" aria-label="右へ">▶</button>
+      </div>
+    </div>
+    <button id="panel-tab" aria-controls="panel" title="解説パネルの表示・非表示(I キー)">解説を隠す ›</button>
+    <div id="loading">宇宙を読み込んでいます…</div>
+  </div>
+  <aside id="panel" aria-label="解説">
+    <button id="toggle" aria-expanded="true">解説をたたむ</button>
+    <input id="search" type="search" placeholder="天体をさがす(例: 土星、アンドロメダ、Vega)" autocomplete="off" aria-label="天体をさがす">
+    <div id="scroll">
+      <div id="info"></div>
+      <div id="list"></div>
+    </div>
+  </aside>
+</div>
+<script src="js/three.min.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/data.js"></script>
+<script src="js/earthmask.js"></script>
+<script src="js/stars.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/photos.js"></script>
+<script src="js/glossary.js"></script>
+<script src="js/cosmo.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/map.js"></script>
+</body>
+</html>
