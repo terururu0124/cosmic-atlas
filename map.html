@@ -2,7 +2,11 @@
 <html lang="ja" class="map">
 <head>
 <meta charset="utf-8">
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="宇宙地図">
+<meta name="theme-color" content="#03030a">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>宇宙地図 3Dマップ</title>
 <meta name="claude:search" content="惑星・恒星・銀河を実際の大きさと距離で配置した3D宇宙マップ。ドラッグで見回し、天体を選ぶと解説が開く。自動ツアー、地上から見た夜空、大きさ比べ、環境音もある。">
@@ -16,7 +20,7 @@
     <header id="head">
       <a class="back" href="index.html">← トップへ</a>
       <details class="readmenu"><summary>読みもの</summary><div><a href="history.html">宇宙の歴史</a><a href="mysteries.html">宇宙の謎</a><a href="discovery.html">発見の歴史</a><a href="glossary.html">用語集</a></div></details>
-      <h1>宇宙地図</h1><span class="ver">ver 2.0.1</span><div class="sndbox" role="group" aria-label="環境音"><button id="snd-btn" class="snd" aria-pressed="false" title="環境音のオン・オフ(M キー)">♪ 音 オフ</button><input type="range" id="snd-vol" class="vol" min="0" max="100" step="1" value="80" aria-label="音量(0〜100)"><output id="snd-val" class="vol-val" for="snd-vol" aria-hidden="true">80</output></div>
+      <h1>宇宙地図</h1><span class="ver">ver 2.0.2</span><div class="sndbox" role="group" aria-label="環境音"><button id="snd-btn" class="snd" aria-pressed="false" title="環境音のオン・オフ(M キー)">♪ 音 オフ</button><input type="range" id="snd-vol" class="vol" min="0" max="100" step="1" value="80" aria-label="音量(0〜100)"><output id="snd-val" class="vol-val" for="snd-vol" aria-hidden="true">80</output></div>
       <div id="read"><span id="center"></span><span id="width"></span><span id="look" hidden></span></div>
     </header>
     <ol id="ladder" aria-label="スケールの目盛り"></ol>

@@ -1,4 +1,4 @@
-宇宙地図(COSMIC ATLAS) ver 2.0.1
+宇宙地図(COSMIC ATLAS) ver 2.0.2
 ======================
 
 ■ ひらき方
@@ -81,7 +81,7 @@ URLの末尾に #天体ID をつけると、その天体から始まります(�
 ・探査機や太陽系外縁の一部の天体の位置は概算です。
 ・銀河の回転は見やすさのため「1秒で約100万年」の速さで再現しています(オプションで止められます)。
 
-■ Web公開版(ver 2.0.1)について ― 実際の観測画像への移行
+■ Web公開版(ver 2.0.2)について ― 実際の観測画像への移行
 Webサーバーから開いたとき(GitHub Pages などで公開したとき)は、探査機や望遠鏡が実際に撮影した画像を使います。
 zip を解凍して index.html を直接開いたとき(file://)は、ブラウザの安全上の決まりで画像を3Dに使えないため、
 これまでどおり計算で描いた模様になります。どちらの開き方でも、ほかの機能はすべて同じように動きます。
@@ -113,6 +113,11 @@ zip を解凍して index.html を直接開いたとき(file://)は、ブラウ�
         CC BY 4.0(https://creativecommons.org/licenses/by/4.0/)。色と明暗を調整して表示。
   衛星・準惑星の地図: USGS Astrogeology Science Center(https://astrogeology.usgs.gov/)、パブリックドメイン。
   天の川: ESO/S. Brunier(https://www.eso.org/public/images/eso0932a/)、CC BY 4.0。明るい星を弱めて表示。
+
+■ アイコン
+中心の地球から、惑星の軌道、そして外周の宇宙マイクロ波背景放射の輪までを1枚にした、このサイト専用のアイコンです。
+iPhone は Safari の共有ボタン →「ホーム画面に追加」で、名前「宇宙地図」とこのアイコンが登録されます。
+すでに追加済みの場合は、いったんホーム画面から削除して追加し直すと新しいアイコンになります。
 
 GitHub Pages で公開する手順(GitHub Desktop を使う方法)
  1. GitHub で新しいリポジトリを作ります(公開設定は Public)。
@@ -219,6 +224,9 @@ js/discovery.js ... 発見の歴史ページ(年表・距離のはしごの図)
 js/glossary.js .... 用語のデータと、本文中の用語に説明を付ける仕組み
 js/glossary-page.js 用語集ページ
 js/sound.js ....... 環境音(Web Audio API で合成)
+apple-touch-icon.png ... iPhone・iPad のホーム画面に追加したときのアイコン(180×180)
+icon-192.png / icon-512.png / site.webmanifest ... Android などのホーム画面用アイコンと設定
+favicon-32.png ..... ブラウザのタブに表示する小さなアイコン
 tex/ .............. 惑星・衛星の地図、天の川の全天写真(Webサーバーから開いたときだけ使用)
 js/stars.js ....... 恒星データ(HYG Database v3.8 から抽出・変換)
 js/earthmask.js ... 地球の陸地データ(Natural Earth 1:50m から変換)
@@ -234,4 +242,4 @@ fonts/ ............ フォント(M PLUS 2、Zen Old Mincho、Jost、Cormorant Ga
 ・シンプレックスノイズ(GLSL) — Ashima Arts / Stefan Gustavson、MIT License
 ・惑星の軌道要素 — E. M. Standish, "Keplerian Elements for Approximate Positions of the Major Planets" (NASA JPL)
 ・天体の大きさ・距離 — NASA Planetary Fact Sheet、および各天体の公表値(推定値に幅があるものは代表値)
-・地図画像・写真 — 上の「Web公開版(ver 2.0.1)について」の「画像の出典」を参照(CC BY 4.0 のものは各クレジットを表示)
+・地図画像・写真 — 上の「Web公開版(ver 2.0.2)について」の「画像の出典」を参照(CC BY 4.0 のものは各クレジットを表示)
