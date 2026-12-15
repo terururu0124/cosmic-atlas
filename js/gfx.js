@@ -1216,19 +1216,6 @@ void main(){
   #endif
   gl_FragColor=vec4(col*uFade,1.);
 }`;
-  /* ---------- 深宇宙天体の実写真(地球から見た向きに置く板) ---------- */
-  const PHOTO_FS = `uniform sampler2D uMap;uniform float uAl;varying vec2 vUv;void main(){
-  #include <logdepthbuf_fragment>
-  vec3 c=texture2D(uMap,vec2(vUv.x,1.-vUv.y)).rgb;gl_FragColor=vec4(c*uAl,1.);}`;
-  G.makePhoto = function (ph) {
-    const u = { uMap: { value: null }, uAl: { value: 0 } };
-    const mesh = new T.Mesh(planeGeo(), SMat({ vertexShader: GLOW_VS, fragmentShader: PHOTO_FS, uniforms: u, transparent: true, depthWrite: false, blending: T.AdditiveBlending }));
-    mesh.renderOrder = 8; mesh.frustumCulled = false; mesh.visible = false;
-    const P = { mesh, u, ready: false };
-    loadTex(ph.f, tex => { tex.wrapS = T.ClampToEdgeWrapping; u.uMap.value = tex; P.ready = true; });
-    return P;
-  };
-
   G.makeSky = function () {
     const S = window.STARDATA, bin = atob(S.sky), n = S.skyN, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), mag = new Float32Array(n);
     const dv = new DataView(new ArrayBuffer(bin.length)); for (let i = 0; i < bin.length; i++) dv.setUint8(i, bin.charCodeAt(i));

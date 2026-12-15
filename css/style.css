@@ -361,7 +361,6 @@ body.mode-ground #ladder, body.mode-ground #free-btn, body.mode-ground #movepad 
 #info p.note { margin: 6px 0 0; font-size: 11.5px; color: var(--dim); }
 #info p.credit { margin: 8px 0 0; font-size: 11px; line-height: 1.6; color: var(--dim); }
 #info p.credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
-#info #photo { margin-top: 8px; }
 #info p.hz { margin: 0 0 8px; font-size: 13px; padding: 8px 12px; border-left: 2px solid #7fe0b0; background: rgba(127, 224, 176, .06); border-radius: 6px; }
 @media (max-width: 760px) {
   #ctl { right: 8px; gap: 4px; }

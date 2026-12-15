@@ -1,4 +1,4 @@
-宇宙地図(COSMIC ATLAS) ver 2.0
+宇宙地図(COSMIC ATLAS) ver 2.0.1
 ======================
 
 ■ ひらき方
@@ -81,7 +81,7 @@ URLの末尾に #天体ID をつけると、その天体から始まります(�
 ・探査機や太陽系外縁の一部の天体の位置は概算です。
 ・銀河の回転は見やすさのため「1秒で約100万年」の速さで再現しています(オプションで止められます)。
 
-■ Web公開版(ver 2.0)について ― 実際の観測画像への移行
+■ Web公開版(ver 2.0.1)について ― 実際の観測画像への移行
 Webサーバーから開いたとき(GitHub Pages などで公開したとき)は、探査機や望遠鏡が実際に撮影した画像を使います。
 zip を解凍して index.html を直接開いたとき(file://)は、ブラウザの安全上の決まりで画像を3Dに使えないため、
 これまでどおり計算で描いた模様になります。どちらの開き方でも、ほかの機能はすべて同じように動きます。
@@ -104,13 +104,6 @@ zip を解凍して index.html を直接開いたとき(file://)は、ブラウ�
   太陽は表面の動きを表すため、これまでどおり計算で描いています。
 ・背景の天の川 …… ESO の全天写真(銀河座標)に置き換えました。明るい星はサイト側で1つずつ描いているので、
   写真の中の明るい点は弱めて二重にならないようにしています。
-・星雲・銀河・星団・ブラックホールの実写真(tex/dso フォルダ)
-  地球の方向から眺めたとき(視線が「地球→天体」の向きから約20°以内)に、3Dモデルが望遠鏡の写真へ切り替わります。
-  写真は空での向き(北の方向)と大きさ(視野角)のとおりに天体の位置に置いています。プレアデス星団で、
-  主な星の実際の座標と写真の星が重なることを確かめました。解説パネルの「◎ 地球の方向から写真を見る」で、その位置へ移動します。
-  対象: アンドロメダ銀河、さんかく座銀河、子持ち銀河、ソンブレロ銀河、M81、M82、回転花火銀河、ちょうこくしつ座銀河、
-        ケンタウルス座A、M87、オリオン大星雲、わし星雲、かに星雲、環状星雲、らせん星雲、りゅうこつ座大星雲、
-        プレアデス星団、オメガ星団、ヘルクレス座球状星団、M87*、いて座A*(EHTの画像)
 ・画像の出典
   地球: NASA Earth Observatory「Blue Marble」「Black Marble」(NASA GIBS)。FreeTiler が配布しているタイル
         (@freetiler/nasa-bluemarble、@freetiler/nasa-blackmarble)を正距円筒図法に変換。
@@ -120,34 +113,19 @@ zip を解凍して index.html を直接開いたとき(file://)は、ブラウ�
         CC BY 4.0(https://creativecommons.org/licenses/by/4.0/)。色と明暗を調整して表示。
   衛星・準惑星の地図: USGS Astrogeology Science Center(https://astrogeology.usgs.gov/)、パブリックドメイン。
   天の川: ESO/S. Brunier(https://www.eso.org/public/images/eso0932a/)、CC BY 4.0。明るい星を弱めて表示。
-  深宇宙天体の写真(いずれも CC BY 4.0。明るさを調整し、縁をぼかして表示):
-  アンドロメダ銀河: KPNO/NOIRLab/NSF/AURA/Adam Block(NOIRLab noao-m31fsqblock https://noirlab.edu/public/images/noao-m31fsqblock/)
-  さんかく座銀河: T.A.Rector (NRAO/AUI/NSF and NOIRLab/NSF/AURA) and M.Hanna (NOIRLab/NSF/AURA)(NOIRLab noao-m33_opt https://noirlab.edu/public/images/noao-m33_opt/)
-  プレアデス星団: NOIRLab/NSF/AURA/T.A. Rector (University of Alaska Anchorage), R. Cool (University of Arizona) and WIYN(NOIRLab noao-m45 https://noirlab.edu/public/images/noao-m45/)
-  りゅうこつ座大星雲: ESO. Acknowledgement: VPHAS+ Consortium/Cambridge Astronomical Survey Unit(ESO eso1250a https://www.eso.org/public/images/eso1250a/)
-  らせん星雲: ESO(ESO eso0907a https://www.eso.org/public/images/eso0907a/)
-  わし星雲: ESO(ESO eso0926a https://www.eso.org/public/images/eso0926a/)
-  ケンタウルス座A: ESO/WFI (Optical); MPIfR/ESO/APEX/A.Weiss et al. (Submillimetre); NASA/CXC/CfA/R.Kraft et al. (X-ray)(ESO eso0903a https://www.eso.org/public/images/eso0903a/)
-  ちょうこくしつ座銀河: ESO/INAF-VST Acknowledgement: A. Grado/L. Limatola/INAF-Capodimonte Observatory(ESO eso1152a https://www.eso.org/public/images/eso1152a/)
-  オメガ星団: ESO/INAF-VST/OmegaCAM. Acknowledgement: A. Grado, L. Limatola/INAF-Capodimonte Observatory(ESO eso1119b https://www.eso.org/public/images/eso1119b/)
-  ソンブレロ銀河: ESA/Hubble & NASA, K. Noll(ESA/Hubble heic2506a https://esahubble.org/images/heic2506a/)
-  M81: NASA, ESA and the Hubble Heritage Team (STScI/AURA). Acknowledgment: A. Zezas and J. Huchra (Harvard-Smithsonian Center for Astrophysics)(ESA/Hubble heic0710a https://esahubble.org/images/heic0710a/)
-  M82: NASA, ESA and the Hubble Heritage Team (STScI/AURA). Acknowledgment: J. Gallagher (University of Wisconsin), M. Mountain (STScI) and P. Puxley (NSF).(ESA/Hubble heic0604a https://esahubble.org/images/heic0604a/)
-  回転花火銀河: T.A. Rector (University of Alaska Anchorage) and H. Schweiker (WIYN and NOIRLab/NSF/AURA)(NOIRLab noao-m101ubviha https://noirlab.edu/public/images/noao-m101ubviha/)
-  ヘルクレス座球状星団: ESA/Hubble, Digitized Sky Survey 2. Acknowledgement: D. De Martin(ESA/Hubble heic2108b https://esahubble.org/images/heic2108b/)
-  かに星雲: NASA, ESA and Allison Loll/Jeff Hester (Arizona State University). Acknowledgement: Davide De Martin (ESA/Hubble)(ESA/Hubble heic0515a https://esahubble.org/images/heic0515a/)
-  オリオン大星雲: NASA, ESA, M. Robberto (Space Telescope Science Institute/ESA) and the Hubble Space Telescope Orion Treasury Project Team(ESA/Hubble heic0601a https://esahubble.org/images/heic0601a/)
-  M87: ESO(ESO eso1907b https://www.eso.org/public/images/eso1907b/)
-  子持ち銀河: NASA, ESA, S. Beckwith (STScI), and The Hubble Heritage Team (STScI/AURA)(ESA/Hubble heic0506a https://esahubble.org/images/heic0506a/)
-  M87*: EHT Collaboration(ESO eso1907a https://www.eso.org/public/images/eso1907a/)
-  いて座A*: EHT Collaboration(ESO eso2208-eht-mwa https://www.eso.org/public/images/eso2208-eht-mwa/)
-  環状星雲: NASA, ESA, and C. Robert O’Dell (Vanderbilt University).(ESA/Hubble heic1310a https://esahubble.org/images/heic1310a/)
 
-GitHub Pages で公開する手順
+GitHub Pages で公開する手順(GitHub Desktop を使う方法)
  1. GitHub で新しいリポジトリを作ります(公開設定は Public)。
- 2. cosmic-atlas フォルダの「中身」をすべてアップロードします(index.html がリポジトリのいちばん上に来るように)。
- 3. リポジトリの Settings → Pages で、Branch を main、フォルダを /(root) にして Save を押します。
- 4. 数分後に https://(ユーザー名).github.io/(リポジトリ名)/ で見られるようになります。
+ 2. GitHub Desktop の File → Clone repository で、そのリポジトリをパソコンに取り込みます。
+ 3. Repository → Show in Explorer で開いたフォルダに、cosmic-atlas フォルダの「中身」をすべてコピーします
+    (index.html がフォルダのいちばん上に来るように)。
+ 4. GitHub Desktop で Summary に変更内容を書き、Commit to main → Push origin を押します。
+ 5. ブラウザでリポジトリの Settings → Pages を開き、Branch を main、フォルダを /(root) にして Save を押します。
+ 6. 数分後に https://(ユーザー名).github.io/(リポジトリ名)/ で見られるようになります。
+    リポジトリの Actions タブで緑のチェックが付けば公開済みです。
+※ ブラウザからのアップロードは1回の量に制限があり、tex フォルダのような大きなファイルの多いフォルダは失敗しやすいです。
+※ 更新するときは、新しいファイルを同じフォルダに上書きコピーして Commit → Push します。
+  新しい版でなくなったファイルやフォルダは、上書きでは消えないので、フォルダから手で削除してから Commit します。
 
 ■ 環境音の設計
 音声ファイルは使わず、すべてブラウザの Web Audio API でその場で合成しています(js/sound.js)。
@@ -231,7 +209,6 @@ js/three.min.js ... 3D描画ライブラリ three.js r149(MIT License、LICENSE-
 js/astro.js ....... 軌道・座標・自転の計算
 js/data.js ........ 天体カタログ(132天体の実寸・位置・解説・豆知識)
 js/gfx.js ......... 惑星・恒星・銀河・星雲・ブラックホールなどの描画、観測画像(地図・写真)の読み込み
-js/photos.js ...... 深宇宙天体の写真の向き・視野・クレジット
 js/map.js ......... 3Dマップ本体
 js/home.js ........ トップページ
 js/cosmo.js ....... 宇宙論の計算(赤方偏移・光が旅した時間)と「いま見ている光」の説明文
@@ -242,7 +219,7 @@ js/discovery.js ... 発見の歴史ページ(年表・距離のはしごの図)
 js/glossary.js .... 用語のデータと、本文中の用語に説明を付ける仕組み
 js/glossary-page.js 用語集ページ
 js/sound.js ....... 環境音(Web Audio API で合成)
-tex/ .............. 惑星・衛星の地図、天の川の全天写真、tex/dso/ に深宇宙天体の写真(Webサーバーから開いたときだけ使用)
+tex/ .............. 惑星・衛星の地図、天の川の全天写真(Webサーバーから開いたときだけ使用)
 js/stars.js ....... 恒星データ(HYG Database v3.8 から抽出・変換)
 js/earthmask.js ... 地球の陸地データ(Natural Earth 1:50m から変換)
 fonts/ ............ フォント(M PLUS 2、Zen Old Mincho、Jost、Cormorant Garamond。サイトで使う文字だけに絞ったもの)
@@ -257,4 +234,4 @@ fonts/ ............ フォント(M PLUS 2、Zen Old Mincho、Jost、Cormorant Ga
 ・シンプレックスノイズ(GLSL) — Ashima Arts / Stefan Gustavson、MIT License
 ・惑星の軌道要素 — E. M. Standish, "Keplerian Elements for Approximate Positions of the Major Planets" (NASA JPL)
 ・天体の大きさ・距離 — NASA Planetary Fact Sheet、および各天体の公表値(推定値に幅があるものは代表値)
-・地図画像・写真 — 上の「Web公開版(ver 2.0)について」の「画像の出典」を参照(CC BY 4.0 のものは各クレジットを表示)
+・地図画像・写真 — 上の「Web公開版(ver 2.0.1)について」の「画像の出典」を参照(CC BY 4.0 のものは各クレジットを表示)

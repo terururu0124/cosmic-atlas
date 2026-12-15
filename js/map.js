@@ -306,37 +306,6 @@
   function project(x, y, z) { vtmp.set(x, y, z).project(camera); return vtmp.z > 1 || vtmp.z < -1 ? null : [(vtmp.x * 0.5 + 0.5) * W, (-vtmp.y * 0.5 + 0.5) * H]; }
   function inFront(x, y, z) { vtmp.set(x, y, z).applyMatrix4(camera.matrixWorldInverse); return vtmp.z < 0; }
 
-  /* 深宇宙天体の実写真: 地球の方向から眺めたとき(視線が地球→天体の向きから約20°以内)だけ、3Dモデルと入れ替える。
-     写真は空に写った見た目そのものなので、天体の位置に「地球を向いた板」として、空での向き・大きさどおりに置く */
-  const PHOTOS = window.PHOTOS || {}, photoInst = {}, pv = new T.Vector3();
-  function photoHW(o, ph, dE) { return ph.ring ? ph.ring * o.R / ph.rf / 2 : ph.w * RAD / 2 * dE; }
-  function earthView(o) { // 地球の方向から、写真がちょうど画面に収まる距離で眺める
-    const ph = PHOTOS[o.id], dE = Math.hypot(o.pos[0], o.pos[1], o.pos[2]); if (!ph || !dE) return;
-    const hw = photoHW(o, ph, dE), dist = Math.max(hw * ph.asp, hw / camera.aspect) / Math.tan(camera.fov * RAD / 2) * 1.12;
-    const fq = new T.Quaternion().copy(qId).slerp(qGal, frameBlend(dist)).invert();
-    const d = new T.Vector3(-o.pos[0], -o.pos[1], -o.pos[2]).normalize().applyQuaternion(fq);
-    flyTo(o, dist, undefined, Math.asin(Math.max(-1, Math.min(1, d.z))), Math.atan2(d.y, d.x));
-  }
-  function photoFrame(o, ph, sx, sy, sz, L, D) {
-    const dE = Math.hypot(o.pos[0], o.pos[1], o.pos[2]); if (dE <= 0) return 0;
-    const cosA = -((camW[0] - o.pos[0]) * o.pos[0] + (camW[1] - o.pos[1]) * o.pos[1] + (camW[2] - o.pos[2]) * o.pos[2]) / (L * dE);
-    const b = skyBasis(o), Wv = b.E.clone().negate();
-    const hw = photoHW(o, ph, dE); let off = null; // hw: 写真の横幅の半分(m)
-    if (!ph.ring && ph.ra !== undefined) {
-      const c = v3(A.radecDir(ph.ra, ph.dec)); off = c.multiplyScalar(dE / Math.max(0.5, c.dot(b.s))).sub(b.s.clone().multiplyScalar(dE)); // 写真の中心のずれ
-    }
-    let w = smooth(Math.cos(24 * RAD), Math.cos(9 * RAD), cosA) * smooth(0.45 * hw, 1.4 * hw, L) * smooth(2, 10, hw / L * pxPerRad);
-    if (w <= 0.003) return 0;
-    let P = photoInst[o.id];
-    if (!P) { P = photoInst[o.id] = G.makePhoto(ph); scene.add(P.mesh); }
-    if (!P.ready) return 0;
-    const th = ph.rot * RAD, U = b.N.clone().multiplyScalar(Math.cos(th)).add(Wv.clone().multiplyScalar(Math.sin(th))), Rt = Wv.clone().multiplyScalar(Math.cos(th)).sub(b.N.clone().multiplyScalar(Math.sin(th)));
-    const m = P.mesh; m.quaternion.copy(basisQuat(Rt, U, b.s.clone().negate()));
-    m.position.set(sx, sy, sz); if (off) m.position.add(pv.copy(off).divideScalar(D));
-    m.scale.set(hw / D, hw * ph.asp / D, 1); m.visible = true; P.u.uAl.value = w * (ph.gain || 1);
-    return w;
-  }
-
   function ensureInst(o) {
     if (o.inst !== undefined) return o.inst;
     if (createBudget <= 0) return null;
@@ -395,7 +364,6 @@
 
     /* 天体 */
     markers.reset(); screenItems = [];
-    for (const k in photoInst) photoInst[k].mesh.visible = false;
     const labels = [];
     const minWH = Math.min(W, H);
     const gv = GV.on;
@@ -419,8 +387,6 @@
       else if (["shell", "helio"].includes(t)) { mesh = pr > 30 && L > o.R * 1.02 && L / D < 1e7; alpha = smooth(30, 120, pr) * (1 - smooth(minWH * 1.2, minWH * 4, pr)); }
       else if (t === "cmb" || t === "horizon") { mesh = L / D < 1e7 && D > 5e9 * LY; alpha = smooth(5e9 * LY, 2.5e10 * LY, D); }
       else if (t === "orbitring") mesh = pr > 20 && pr < minWH * 6;
-      const pw = PHOTOS[o.id] && G.texOK && !gv && L / D < 1e7 ? photoFrame(o, PHOTOS[o.id], sx, sy, sz, L, D) : 0;
-      if (pw > 0) { alpha *= 1 - pw; if (pw > 0.985) mesh = false; } // 写真が見えている間は3Dモデルを薄くする
       let inst = null;
       if (mesh) { inst = ensureInst(o); if (!inst) mesh = false; }
       if (o.inst) o.inst.root.visible = mesh;
@@ -611,14 +577,12 @@
       ${HZ[o.id] ? `<h3>ハビタブルゾーン</h3><p class="hz">惑星の表面に液体の水が存在できる可能性がある、恒星からの距離の範囲です。${o.id === "sun" ? "太陽" : esc(o.n)}の場合は約${HZ[o.id].r[1]}〜${HZ[o.id].r[2]} AU(条件をゆるめると約${HZ[o.id].r[0]}〜${HZ[o.id].r[3]} AU)。${esc(HZ[o.id].note)}実際に水があるかどうかは、大気の量や成分によって大きく変わるため、あくまで目安です。</p>` : ""}
       ${o.traj ? `<h3>旅の道のり</h3><ol class="trip">${o.traj.map(w => `<li><span>${fmtDay(w[0])}</span>${esc(w[2])}</li>`).join("")}</ol><button id="replay" class="replay">▶ 打ち上げから旅を再生する</button><p class="note">軌道は、実際の打ち上げ日と惑星への最接近日を結ぶ太陽のまわりの軌道として計算した近似です。</p>` : ""}
       ${o.t && o.t.length ? `<h3>豆知識</h3><ul class="tips">${o.t.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
-      ${PHOTOS[o.id] && G.texOK ? `<h3>地球から見た実際の姿</h3><p class="note">望遠鏡で撮影された写真を、空での向きと大きさのとおりに天体の位置へ重ねています。地球の方向から眺めると、3Dモデルが写真に切り替わります。</p><button id="photo" class="replay">◎ 地球の方向から写真を見る</button><p class="credit">写真: ${esc(PHOTOS[o.id].cr)}(<a href="${PHOTOS[o.id].url}" target="_blank" rel="noopener">${esc(PHOTOS[o.id].src)}</a>、CC BY 4.0)</p>` : ""}
       ${G.TEXCREDIT && G.texOK && G.TEXCREDIT[o.id] ? `<p class="credit">表面の地図画像: ${esc(G.TEXCREDIT[o.id])}</p>` : ""}
       <div class="acts"><button id="go" class="primary">ここへ移動</button>${o.v && o.v.t === "planet" ? '<button id="close">表面に近づく</button>' : ""}<button id="unsel">選択を解除</button></div>`;
     $("go").onclick = () => flyTo(o);
     if ($("close")) $("close").onclick = () => flyTo(o, minDist(o) * 1.12);
     $("unsel").onclick = () => select(null);
     if ($("replay")) $("replay").onclick = () => replayTrip(o);
-    if ($("photo")) $("photo").onclick = () => earthView(o);
     lightKey = ""; // パネルを作り直したので「いま見ている光」も描き直す
     if (window.GLOSS) { glossUsed = new Set(); info.querySelectorAll(".desc, ul.tips, p.hz").forEach(el => GLOSS.link(el, { used: glossUsed })); }
     liveFacts();
@@ -656,7 +620,7 @@
       <h3>地図の約束ごと</h3><ul class="notes">
       <li>位置と大きさは実際の距離・寸法に基づきます。惑星と月の位置は表示中の日時で計算し、地球の昼夜も時刻に合わせています。</li>
       <li>恒星の背景と太陽近傍の約8万7千個の星は、実際の星表(HYGデータベース)の位置と明るさです。</li>
-      <li>Webサーバーから開いたときは、探査機や望遠鏡が実際に撮影した画像を使います。太陽系の惑星と、地図が作られている衛星・準惑星の表面は観測にもとづく地図(地球・月・火星は最大8K。月と火星は標高データで起伏を陰影づけ)、背景の天の川は全天写真です。星雲や銀河などは、地球の方向から眺めると3Dモデルが望遠鏡の写真に切り替わります。出典は各天体の解説と、トップページの下に記しています。</li>
+      <li>Webサーバーから開いたときは、探査機や望遠鏡が実際に撮影した画像を使います。太陽系の惑星と、地図が作られている衛星・準惑星の表面は観測にもとづく地図(地球・月・火星は最大8K。月と火星は標高データで起伏を陰影づけ)、背景の天の川は全天写真です。出典は各天体の解説と、トップページの下に記しています。</li>
       <li>拡大すると、太陽系では黄道面、銀河のスケールでは天の川銀河の円盤面が水平になるよう、視点の基準が自動で切り替わります。</li>
       <li>銀河の渦状腕、星雲の内部、宇宙の網目構造、CMBの模様は、観測に基づく形をまねた模式図です。</li></ul>`;
   }
@@ -1219,6 +1183,6 @@ void main(){vec3 v=normalize(vDir);float h=dot(v,uU),az=atan(dot(v,uE),dot(v,uN)
   if (!applyHash()) { select(byId.earth, false); }
   if (coarse) { panel.classList.add("min"); $("toggle").textContent = "解説をひらく"; $("toggle").setAttribute("aria-expanded", "false"); }
   $("loading").remove();
-  window.__cosmos = { earthView, PHOTOS, photoInst, projW: p => project((p[0] - camW[0]) / cam.dist, (p[1] - camW[1]) / cam.dist, (p[2] - camW[2]) / cam.dist), cam, TM, flyTo, byId, select, OPT, setFree, moveKeys, CMP, setCompare, cmpGo, GV, setGround, gvSetPlace, TOUR, startTour, endTour, tourGo, step: (t) => { fly && (fly.t0 = -1e9); frame(t, true); } };
+  window.__cosmos = { projW: p => project((p[0] - camW[0]) / cam.dist, (p[1] - camW[1]) / cam.dist, (p[2] - camW[2]) / cam.dist), cam, TM, flyTo, byId, select, OPT, setFree, moveKeys, CMP, setCompare, cmpGo, GV, setGround, gvSetPlace, TOUR, startTour, endTour, tourGo, step: (t) => { fly && (fly.t0 = -1e9); frame(t, true); } };
   if (!/[?&]test/.test(location.search)) requestAnimationFrame(frame);
 })();
